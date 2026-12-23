@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type { ChangeEvent } from 'react'
 import './Home.css'
 
@@ -133,19 +133,18 @@ function Home() {
   }
 
   // Search and Filter Inventory
-  const filteredInventory = inventory.filter(item => {
+  const filteredInventory = useMemo(() => {
+    const query = searchQuery.toLowerCase().trim();
 
-    const matchesSearch =
-      item.itemName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      item.itemRoom.toLowerCase().includes(searchQuery.toLowerCase())
+    return inventory.filter(item => 
+      item.itemName.includes(query) ||
+      item.itemRoom.includes(query) ||
+      item.itemCategory.includes(query) 
+    );
 
-    const matchesCategory =
-      categoryFilter === 'All' ||
-      item.itemCategory === categoryFilter
 
-    return matchesSearch && matchesCategory
-  })
-
+  },[inventory,searchQuery]);
+  
   return (
     <div className="container">
 
