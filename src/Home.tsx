@@ -134,8 +134,11 @@ function Home() {
 
   // Search and Filter Inventory
   const filteredInventory = useMemo(() => {
+    
     const query = searchQuery.toLowerCase().trim();
-
+    if(!query){
+       return inventory;
+    }
     return inventory.filter(item => 
       item.itemName.includes(query) ||
       item.itemRoom.includes(query) ||
