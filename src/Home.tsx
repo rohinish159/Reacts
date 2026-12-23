@@ -2,13 +2,9 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { ChangeEvent } from 'react'
 import './Home.css'
+import type { InventoryItem } from './types';
+import InventoryTable from './components/InventoryTable';
 
-interface InventoryItem {
-  id: number
-  itemName: string
-  itemRoom: string
-  itemCategory: string
-}
 
 function Home() {
 
@@ -140,9 +136,9 @@ function Home() {
        return inventory;
     }
     return inventory.filter(item => 
-      item.itemName.includes(query) ||
-      item.itemRoom.includes(query) ||
-      item.itemCategory.includes(query) 
+      item.itemName.toLowerCase().includes(query) ||
+      item.itemRoom.toLowerCase().includes(query) ||
+      item.itemCategory.toLowerCase().includes(query) 
     );
 
 
@@ -278,73 +274,12 @@ function Home() {
 
         </div>
 
-        {/* Inventory Table */}
-        <div className="table-wrapper">
+         <InventoryTable
+          inventory={filteredInventory}
+          onEdit={handleEdit}
+          onDelete={handleDelete}
+      />
 
-          <table>
-            <thead>
-              <tr>
-                <th>ID</th>
-                <th>Item Name</th>
-                <th>Room</th>
-                <th>Category</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-
-            <tbody>
-
-              {filteredInventory.length > 0 ? (
-
-                filteredInventory.map(item => (
-
-                  <tr key={item.id}>
-                    <td>{item.id}</td>
-                    <td>{item.itemName}</td>
-                    <td>{item.itemRoom}</td>
-                    <td>{item.itemCategory}</td>
-
-                    <td className="action-buttons">
-
-                      <button
-                        type="button"
-                        className="edit-btn"
-                        onClick={() => handleEdit(item)}
-                      >
-                        Edit
-                      </button>
- 
-                      <button
-                        type="button"
-                        className="delete-btn"
-                        onClick={() => handleDelete(item.id)}
-                      >
-                        Delete
-                      </button>
-
-                    </td>
-                  </tr>
-
-                ))
-
-              ) : (
-
-                <tr>
-                  <td colSpan={5} className="empty-message">
-                    No inventory items found.
-                  </td>
-                </tr>
-
-              )}
-
-            </tbody>
-          </table>
-
-        </div>
-
-        <p className="result-count">
-          Showing {filteredInventory.length} of {inventory.length} items
-        </p>
 
       </div>
 
