@@ -40,16 +40,31 @@ function Home() {
 
 
    useEffect(() => {
-    localStorage.setItem('inventory',JSON.stringify(inventory))
+    localStorage.setItem('inventory',JSON.stringify(inventory));
   },[inventory]);
 
 
   const [editingItem, setEditingItem] =
     useState<InventoryItem | null>(null)
 
-  const [searchQuery, setSearchQuery] = useState('')
+  const [searchQuery, setSearchQuery] = useState('');
+  const [debouncedQuery,setDebouncedQuery] = useState('');
   const previousSearchRef = useRef('');
-  const [categoryFilter, setCategoryFilter] = useState('All')
+  const [categoryFilter, setCategoryFilter] = useState('All');
+
+  //UseEffect to reset timer depend on search QUery
+  useEffect(()=>{
+    const timer = window.setTimeout(()=>{
+        setDebouncedQuery(searchQuery);
+    }, 500);
+
+    return () => {
+      console.log("cleartimeout");
+      
+      clearTimeout(timer);
+    }
+    
+  },[searchQuery]);
 
   // Add or Update Item
   const handleSubmit = (e:React.FormEvent) => {
@@ -138,7 +153,7 @@ function Home() {
   // Search and Filter Inventory
   const filteredInventory = useMemo(() => {
     
-    const query = searchQuery.toLowerCase().trim();
+    const query = debouncedQuery.toLowerCase().trim();
     if(!query){
        return inventory;
     }
@@ -149,7 +164,7 @@ function Home() {
     );
 
 
-  },[inventory,searchQuery]);
+  },[inventory,debouncedQuery]);
   
   return (
     <div className="container">
