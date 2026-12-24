@@ -1,9 +1,11 @@
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import type { ChangeEvent } from 'react'
 import './Home.css'
 import type { InventoryItem } from './types';
 import InventoryTable from './components/InventoryTable';
+import { inventoryReducer } from './inventoryReducer';
+import initialInventory from './data/inventory.json'
 
 
 function Home() {
@@ -13,30 +15,14 @@ function Home() {
   const [itemRoom, setItemRoom] = useState('')
   const [itemCategory, setItemCategory] = useState('Electronics')
 
-  const [inventory, setInventory] = useState<InventoryItem[]>(() => {
-    const saveInventory = localStorage.getItem('inventory');
-
-    return saveInventory ? JSON.parse(saveInventory) : 
-    [
-    {
-      id: 1,
-      itemName: 'Laptop',
-      itemRoom: 'Room 101',
-      itemCategory: 'Electronics'
-    },
-    {
-      id: 2,
-      itemName: 'Office Chair',
-      itemRoom: 'Room 102',
-      itemCategory: 'Furniture'
-    },
-    {
-      id: 3,
-      itemName: 'Keyboard',
-      itemRoom: 'Room 101',
-      itemCategory: 'Electronics'
-    }
-  ]})
+   const [inventory,dispatch] = useReducer(
+     inventoryReducer,
+     initialInventory,
+     () =>{
+        const savedInventory = localStorage.getItem("inventory");
+        return savedInventory ? JSON.parse(savedInventory) : initialInventory
+     }
+   )
 
 
    useEffect(() => {
@@ -75,17 +61,17 @@ function Home() {
 
       if(editingItem !== null ){
 
-        setInventory(prev => 
-            prev.map(item => item.id === editingItem.id ?
-                {
-                    ...item,
-                    itemName,
-                    itemRoom,
-                    itemCategory
-                }
-                : item
-             )
-        );
+        dispatch({
+          type:'EDIT_ITEM',
+          payload : {
+            id : editingItem.id,
+            itemName,
+            itemRoom,
+            itemCategory
+
+          }
+
+        })
         setEditingItem(null);
       }else{
         const newItem : InventoryItem ={
@@ -94,7 +80,12 @@ function Home() {
             itemRoom,
             itemCategory
         }
-        setInventory(prev => [...prev ,newItem]);
+        dispatch({
+          type : 'ADD_ITEM',
+          payload : newItem
+          
+        });
+        
 
       }
       handleClear();
@@ -120,9 +111,10 @@ function Home() {
 
   // Delete Single Item
   const handleDelete = useCallback((id: number) => {
-    setInventory(prev =>
-      prev.filter(item => item.id !== id)
-    )
+     dispatch({
+      type : 'DELETE_ITEM',
+      payload : id
+     })
 
     if (editingItem?.id === id) {
       handleClear()
@@ -132,7 +124,9 @@ function Home() {
   // Delete All Items
   const handleDeleteAll = () => {
     if (window.confirm('Are you sure you want to delete all items?')) {
-      setInventory([])
+      dispatch({
+        type : 'DELETE_ALL'
+      })
       handleClear()
     }
   }

@@ -1,0 +1,20 @@
+[
+  {
+    "id": 1,
+    "itemName": "Laptop",
+    "itemRoom": "Room 101",
+    "itemCategory": "Electronics"
+  },
+  {
+    "id": 2,
+    "itemName": "Office Chair",
+    "itemRoom": "Room 102",
+    "itemCategory": "Furniture"
+  },
+  {
+    "id": 3,
+    "itemName": "Keyboard",
+    "itemRoom": "Room 101",
+    "itemCategory": "Electronics"
+  }
+]
