@@ -1,5 +1,5 @@
 
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ChangeEvent } from 'react'
 import './Home.css'
 import type { InventoryItem } from './types';
@@ -12,8 +12,6 @@ function Home() {
   const [itemName, setItemName] = useState('')
   const [itemRoom, setItemRoom] = useState('')
   const [itemCategory, setItemCategory] = useState('Electronics')
-
- 
 
   const [inventory, setInventory] = useState<InventoryItem[]>(() => {
     const saveInventory = localStorage.getItem('inventory');
@@ -50,6 +48,7 @@ function Home() {
     useState<InventoryItem | null>(null)
 
   const [searchQuery, setSearchQuery] = useState('')
+  const previousSearchRef = useRef('');
   const [categoryFilter, setCategoryFilter] = useState('All')
 
   // Add or Update Item
@@ -97,15 +96,15 @@ function Home() {
   }
 
   // Clear Inputs
-  const handleClear = () => {
+  const handleClear = useCallback(() => {
     setItemName('')
     setItemRoom('')
     setItemCategory('Electronics')
     setEditingItem(null)
-  }
+  },[]);
 
   // Delete Single Item
-  const handleDelete = (id: number) => {
+  const handleDelete = useCallback((id: number) => {
     setInventory(prev =>
       prev.filter(item => item.id !== id)
     )
@@ -113,7 +112,7 @@ function Home() {
     if (editingItem?.id === id) {
       handleClear()
     }
-  }
+  },[editingItem,handleClear]);
 
   // Delete All Items
   const handleDeleteAll = () => {
@@ -125,7 +124,15 @@ function Home() {
 
   // Search Input
   const handleSearch = (e: ChangeEvent<HTMLInputElement>) => {
-    setSearchQuery(e.target.value)
+    const value = e.target.value;
+    const previousSearch = previousSearchRef.current;
+    console.log("previousSearch " + previousSearch);
+    console.log("current Search" + value);
+
+    previousSearchRef.current = value;
+
+    setSearchQuery(value);
+
   }
 
   // Search and Filter Inventory

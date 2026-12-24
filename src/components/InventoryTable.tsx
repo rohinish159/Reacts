@@ -46,7 +46,7 @@ const InventoryTable: React.FC<Props> = ({
           </tr>
         )}
       </tbody>
-    </table>gddbbd                                                                                                                  
+    </table>                                                                                                                  
   )
 }
 
