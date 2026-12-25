@@ -4,8 +4,7 @@ import type { ChangeEvent } from 'react'
 import './Home.css'
 import type { InventoryItem } from './types';
 import InventoryTable from './components/InventoryTable';
-import { inventoryReducer } from './inventoryReducer';
-import initialInventory from './data/inventory.json'
+import { useInventory } from './context/InventoryContext'
 
 
 function Home() {
@@ -14,15 +13,7 @@ function Home() {
   const [itemName, setItemName] = useState('')
   const [itemRoom, setItemRoom] = useState('')
   const [itemCategory, setItemCategory] = useState('Electronics')
-
-   const [inventory,dispatch] = useReducer(
-     inventoryReducer,
-     initialInventory,
-     () =>{
-        const savedInventory = localStorage.getItem("inventory");
-        return savedInventory ? JSON.parse(savedInventory) : initialInventory
-     }
-   )
+  const { inventory, dispatch } = useInventory()
 
 
    useEffect(() => {
